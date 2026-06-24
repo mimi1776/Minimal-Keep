@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>收納與物品管理系統 - 極簡物品管家</title>
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="index.css">
+</head>
+<body class="dark-mode">
+  
+  <!-- Floating Geometric Background Shapes -->
+  <div class="bg-floating-shapes" aria-hidden="true">
+    <div class="shape shape-circle-1"></div>
+    <div class="shape shape-rect-1"></div>
+    <div class="shape shape-circle-2"></div>
+    <div class="shape shape-rect-2"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation (Desktop) -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-box"></div>
+          <span>極簡物管.</span>
+        </div>
+      </div>
+      <nav class="sidebar-menu">
+        <a href="#dashboard" class="menu-item active" data-tab="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>首頁總覽</span>
+        </a>
+        <a href="#inventory" class="menu-item" data-tab="inventory">
+          <i data-lucide="box"></i>
+          <span>庫存管理</span>
+        </a>
+        <a href="#analytics" class="menu-item" data-tab="analytics">
+          <i data-lucide="bar-chart-3"></i>
+          <span>統計記帳</span>
+        </a>
+        <a href="#collection" class="menu-item" data-tab="collection">
+          <i data-lucide="trophy"></i>
+          <span>心愛圖鑑</span>
+        </a>
+        <a href="#settings" class="menu-item" data-tab="settings">
+          <i data-lucide="settings"></i>
+          <span>系統設定</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="theme-toggle" class="btn-theme">
+          <i data-lucide="sun" class="sun-icon"></i>
+          <i data-lucide="moon" class="moon-icon"></i>
+          <span class="theme-text">切換主題</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Top header bar -->
+      <header class="top-bar">
+        <div class="header-left">
+          <h1 id="page-title">首頁總覽</h1>
+        </div>
+        <div class="header-right">
+          <!-- Global Search -->
+          <div class="global-search-container">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="global-search" placeholder="搜尋全站物品與標籤...">
+            <button id="clear-search-btn" class="clear-search-btn hidden">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          <!-- Quick Add Button -->
+          <button id="quick-add-btn" class="btn btn-primary btn-icon-text">
+            <i data-lucide="plus"></i>
+            <span>快速登錄</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container (SPA Tabs) -->
+      <main class="content-body">
+        
+        <!-- Tab 1: Dashboard View -->
+        <section id="view-dashboard" class="view-section active">
+          <!-- Dynamically populated by dashboard.js -->
+        </section>
+
+        <!-- Tab 2: Inventory View -->
+        <section id="view-inventory" class="view-section">
+          <!-- Dynamically populated by inventory.js -->
+        </section>
+
+        <!-- Tab 3: Analytics View -->
+        <section id="view-analytics" class="view-section">
+          <!-- Dynamically populated by analytics.js -->
+        </section>
+
+        <!-- Tab 4: Collection View -->
+        <section id="view-collection" class="view-section">
+          <!-- Dynamically populated by collection.js -->
+        </section>
+
+        <!-- Tab 5: Settings View -->
+        <section id="view-settings" class="view-section">
+          <!-- Dynamically populated by settings.js -->
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-nav">
+      <a href="#dashboard" class="mobile-nav-item active" data-tab="dashboard">
+        <i data-lucide="layout-dashboard"></i>
+        <span>總覽</span>
+      </a>
+      <a href="#inventory" class="mobile-nav-item" data-tab="inventory">
+        <i data-lucide="box"></i>
+        <span>庫存</span>
+      </a>
+      <a href="#analytics" class="mobile-nav-item" data-tab="analytics">
+        <i data-lucide="bar-chart-3"></i>
+        <span>統計</span>
+      </a>
+      <a href="#collection" class="mobile-nav-item" data-tab="collection">
+        <i data-lucide="trophy"></i>
+        <span>圖鑑</span>
+      </a>
+      <a href="#settings" class="mobile-nav-item" data-tab="settings">
+        <i data-lucide="settings"></i>
+        <span>設定</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Shared Modal: Add/Edit Item -->
+  <div id="item-modal" class="modal-overlay hidden">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 id="item-modal-title">新增物品</h2>
+        <button class="modal-close" data-close="item-modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="item-form" class="modal-body" autocomplete="off">
+        <input type="hidden" id="item-id">
+        
+        <div class="form-row">
+          <!-- Left Col: Image Upload -->
+          <div class="form-col-image">
+            <label class="form-label">物品圖片</label>
+            <div class="image-uploader-box" id="image-uploader">
+              <input type="file" id="item-image-input" accept="image/*" class="hidden">
+              <div class="uploader-placeholder" id="uploader-placeholder">
+                <i data-lucide="camera" class="upload-icon"></i>
+                <span>上傳相片</span>
+              </div>
+              <!-- img element will be dynamically mounted here -->
+              <button type="button" id="remove-image-btn" class="remove-image-btn hidden">
+                <i data-lucide="trash-2"></i>
+              </button>
+            </div>
+            
+            <div class="barcode-mock-section">
+              <label class="form-label">條碼 / QR Code</label>
+              <div class="barcode-input-group">
+                <input type="text" id="item-barcode" placeholder="掃描或手動輸入條碼">
+                <button type="button" id="mock-scan-btn" class="btn btn-secondary" title="模擬條碼掃描">
+                  <i data-lucide="scan"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Right Col: Form Fields -->
+          <div class="form-col-fields">
+            <div class="form-group">
+              <label for="item-title" class="form-label required">物品名稱</label>
+              <input type="text" id="item-title" required placeholder="例如：高效洗碗精">
+            </div>
+
+            <div class="form-row-2col">
+              <div class="form-group">
+                <label for="item-category" class="form-label required">物品分類</label>
+                <select id="item-category" required>
+                  <!-- Categories populated dynamically -->
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="item-price" class="form-label">購買金額 (TWD)</label>
+                <input type="number" id="item-price" min="0" placeholder="0">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="item-description" class="form-label">物品簡介 / 備註</label>
+              <textarea id="item-description" rows="2" placeholder="輸入規格、購買地點或其他詳細說明..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">標籤 (以逗號或 Enter 分隔)</label>
+              <div class="tags-input-container" id="tags-input-container">
+                <!-- Selected Tags bubbles -->
+                <input type="text" id="item-tags-input" placeholder="新增標籤...">
+              </div>
+            </div>
+
+            <div class="form-row-2col">
+              <div class="form-group">
+                <div class="label-with-alert">
+                  <label for="item-stock" class="form-label">庫存數量</label>
+                  <label class="checkbox-inline">
+                    <input type="checkbox" id="item-stock-alert"> 庫存提醒
+                  </label>
+                </div>
+                <input type="number" id="item-stock" value="1" min="0">
+              </div>
+              <div class="form-group" id="stock-threshold-group">
+                <label for="item-stock-threshold" class="form-label">低庫存警戒值</label>
+                <input type="number" id="item-stock-threshold" value="1" min="1">
+              </div>
+            </div>
+
+            <div class="form-row-2col">
+              <div class="form-group">
+                <label for="item-prod-date" class="form-label">生產日期</label>
+                <input type="date" id="item-prod-date">
+              </div>
+              <div class="form-group">
+                <div class="label-with-alert">
+                  <label for="item-exp-date" class="form-label">有效日期</label>
+                  <label class="checkbox-inline">
+                    <input type="checkbox" id="item-exp-alert"> 到期提醒
+                  </label>
+                </div>
+                <input type="date" id="item-exp-date">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <div class="footer-left">
+            <button type="button" id="item-clone-btn" class="btn btn-secondary btn-icon-text hidden">
+              <i data-lucide="copy"></i>
+              <span>複製此物品</span>
+            </button>
+          </div>
+          <div class="footer-right">
+            <button type="button" class="btn btn-secondary" data-close="item-modal">取消</button>
+            <button type="submit" class="btn btn-primary">儲存物品</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Modal: Barcode Simulation Scanner -->
+  <div id="barcode-modal" class="modal-overlay hidden">
+    <div class="modal-container modal-sm">
+      <div class="modal-header">
+        <h2>模擬條碼 / QR Code 掃描器</h2>
+        <button class="modal-close" data-close="barcode-modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">請輸入或點選以下常用的模擬條碼，系統將自動填入並帶入物品建檔：</p>
+        
+        <div class="form-group">
+          <label for="scan-input-value" class="form-label">輸入模擬條碼值</label>
+          <input type="text" id="scan-input-value" placeholder="輸入例如：4710123456789">
+        </div>
+        
+        <div class="scan-presets">
+          <span class="preset-badge" data-code="4710085121305">4710085121305 (波爾茶)</span>
+          <span class="preset-badge" data-code="4710123002917">4710123002917 (黑人牙膏)</span>
+          <span class="preset-badge" data-code="6922572124567">6922572124567 (馬克筆)</span>
+          <span class="preset-badge" data-code="MOCK_DUMMY_101">MOCK_DUMMY_101 (隨機樣品)</span>
+        </div>
+        
+        <div class="scanner-camera-mock">
+          <div class="scanner-laser"></div>
+          <div class="scanner-hint">相機對焦中...</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="barcode-modal">取消</button>
+        <button type="button" id="confirm-scan-btn" class="btn btn-primary">確認模擬掃描</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Modal: Batch Operations -->
+  <div id="batch-modal" class="modal-overlay hidden">
+    <div class="modal-container modal-sm">
+      <div class="modal-header">
+        <h2>批次修改選項</h2>
+        <button class="modal-close" data-close="batch-modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="selected-count-hint">已選擇 <strong id="batch-selected-count">0</strong> 個品項</p>
+        
+        <div class="batch-action-type">
+          <label class="radio-inline">
+            <input type="radio" name="batch-action" value="move-category" checked> 批次修改分類
+          </label>
+          <label class="radio-inline">
+            <input type="radio" name="batch-action" value="add-tags"> 批次追加標籤
+          </label>
+          <label class="radio-inline">
+            <input type="radio" name="batch-action" value="remove-tags"> 批次移除標籤
+          </label>
+          <label class="radio-inline">
+            <input type="radio" name="batch-action" value="delete-items"> 批次刪除物品
+          </label>
+        </div>
+
+        <!-- Block 1: Move Category -->
+        <div id="batch-move-category-block" class="batch-option-block">
+          <div class="form-group">
+            <label for="batch-category-select" class="form-label">移動至新分類</label>
+            <select id="batch-category-select">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Block 2: Add/Remove Tags -->
+        <div id="batch-tags-block" class="batch-option-block hidden">
+          <div class="form-group">
+            <label for="batch-tags-input" class="form-label">標籤值 (多個標籤請用英文逗號隔開)</label>
+            <input type="text" id="batch-tags-input" placeholder="例如：廚房, 限時特賣">
+          </div>
+        </div>
+
+        <!-- Block 3: Batch Delete Danger Warning -->
+        <div id="batch-delete-block" class="batch-option-block hidden">
+          <div class="alert-box alert-danger">
+            <i data-lucide="alert-triangle"></i>
+            <span>警告：此操作將永久刪除選取的物品，且無法復原！</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="batch-modal">取消</button>
+        <button type="button" id="confirm-batch-btn" class="btn btn-danger">確定執行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Modal: Category CRUD Editor -->
+  <div id="category-modal" class="modal-overlay hidden">
+    <div class="modal-container modal-sm">
+      <div class="modal-header">
+        <h2 id="category-modal-title">新增/編輯分類</h2>
+        <button class="modal-close" data-close="category-modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="category-form" class="modal-body">
+        <input type="hidden" id="category-id">
+        
+        <div class="form-group">
+          <label for="category-name" class="form-label required">分類名稱</label>
+          <input type="text" id="category-name" required placeholder="例如：零食點心">
+        </div>
+
+        <div class="form-group">
+          <label for="category-parent" class="form-label">父層分類 (選填，無則為最上層分類)</label>
+          <select id="category-parent">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <div class="form-row-2col">
+          <div class="form-group">
+            <label for="category-icon" class="form-label">分類圖示</label>
+            <select id="category-icon">
+              <option value="box">預設箱子 (Box)</option>
+              <option value="home">居家 (Home)</option>
+              <option value="sparkles">清潔 (Sparkles)</option>
+              <option value="coffee">食糧 (Coffee)</option>
+              <option value="wrench">工具 (Wrench)</option>
+              <option value="heart">寵物/收藏 (Heart)</option>
+              <option value="shirt">衣物 (Shirt)</option>
+              <option value="laptop">電子 (Laptop)</option>
+              <option value="book-open">圖書 (Book)</option>
+              <option value="pill">藥品 (Pill)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="category-color" class="form-label">圖示背景色 (扁平純色)</label>
+            <div class="color-picker-grid">
+              <label class="color-swatch-label" style="background-color: #3b82f6;">
+                <input type="radio" name="category-color-swatch" value="#3b82f6" checked>
+              </label>
+              <label class="color-swatch-label" style="background-color: #10b981;">
+                <input type="radio" name="category-color-swatch" value="#10b981">
+              </label>
+              <label class="color-swatch-label" style="background-color: #f59e0b;">
+                <input type="radio" name="category-color-swatch" value="#f59e0b">
+              </label>
+              <label class="color-swatch-label" style="background-color: #ef4444;">
+                <input type="radio" name="category-color-swatch" value="#ef4444">
+              </label>
+              <label class="color-swatch-label" style="background-color: #8b5cf6;">
+                <input type="radio" name="category-color-swatch" value="#8b5cf6">
+              </label>
+              <label class="color-swatch-label" style="background-color: #ec4899;">
+                <input type="radio" name="category-color-swatch" value="#ec4899">
+              </label>
+              <label class="color-swatch-label" style="background-color: #6b7280;">
+                <input type="radio" name="category-color-swatch" value="#6b7280">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="category-modal">取消</button>
+          <button type="submit" class="btn btn-primary">儲存分類</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Application JS Files (Ordered for dependency-free global inclusion) -->
+  <script src="js/state.js"></script>
+  <script src="js/views/dashboard.js"></script>
+  <script src="js/views/inventory.js"></script>
+  <script src="js/views/analytics.js"></script>
+  <script src="js/views/collection.js"></script>
+  <script src="js/views/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
